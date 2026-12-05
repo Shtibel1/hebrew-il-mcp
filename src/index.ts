@@ -7,6 +7,7 @@ export * from "./lib/hebrew.js";
 export * from "./lib/holidays.js";
 export * from "./lib/postal.js";
 export * from "./lib/time.js";
+export * from "./lib/words.js";
 export { createServer, SERVER_VERSION } from "./server.js";
 export type { CreateServerOptions } from "./server.js";
 export { VERSION } from "./version.js";

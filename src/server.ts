@@ -9,6 +9,7 @@ import { gematria, stripNiqqud, toHebrewDate, toHebrewNumeral } from "./lib/hebr
 import { israeliBusinessDay, israeliHolidaysInYear, nextIsraeliBusinessDay } from "./lib/holidays.js";
 import { cityFromIsraeliPostalCode, lookupIsraeliCity, normalizeIsraeliPostalCode } from "./lib/postal.js";
 import { israelDate } from "./lib/time.js";
+import { hebrewNumberWords, MAX_HEBREW_WORDS_NUMBER, shekelAmountInWords } from "./lib/words.js";
 import { registerResources } from "./resources.js";
 import { VERSION } from "./version.js";
 
@@ -231,6 +232,42 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
       inputSchema: { postalCode: z.string().describe("7-digit mikud, with or without separators") },
     },
     safe(({ postalCode }: { postalCode: string }) => cityFromIsraeliPostalCode(postalCode)),
+  );
+
+  server.registerTool(
+    "hebrew_number_words",
+    {
+      title: "Number in Hebrew words",
+      description:
+        "Write a non-negative integer (up to 999,999,999,999) in Hebrew words with correct gender agreement and placement of ו, e.g. 1234 → 'אלף מאתיים שלושים וארבע'. Use gender 'masculine' when counting a masculine noun (ספרים, ימים) and 'feminine' (default) for bare numbers or feminine nouns.",
+      inputSchema: {
+        number: z.number().int().min(0).max(MAX_HEBREW_WORDS_NUMBER),
+        gender: z.enum(["feminine", "masculine"]).default("feminine"),
+      },
+    },
+    safe(({ number, gender }: { number: number; gender: "feminine" | "masculine" }) => ({
+      number,
+      gender,
+      words: hebrewNumberWords(number, gender),
+    })),
+  );
+
+  server.registerTool(
+    "hebrew_amount_in_words",
+    {
+      title: "Shekel amount in Hebrew words (סכום במילים)",
+      description:
+        "Write a shekel amount in Hebrew words as required on cheques, invoices, receipts and contracts, rounded to agorot: 1234.5 → 'אלף מאתיים שלושים וארבעה שקלים חדשים וחמישים אגורות'. Handles שקל חדש אחד / שני שקלים / שתי אגורות correctly.",
+      inputSchema: {
+        amount: z.number().min(0).describe("Amount in ILS, e.g. 1234.5"),
+        style: z.enum(["full", "short"]).default("full").describe("'full' = שקלים חדשים (cheques), 'short' = שקלים"),
+        only: z.boolean().default(false).describe("Append 'בלבד' as customary on cheques"),
+      },
+    },
+    safe(({ amount, style, only }: { amount: number; style: "full" | "short"; only: boolean }) => ({
+      ...shekelAmountInWords(amount, { style, only }),
+      currency: "ILS",
+    })),
   );
 
   registerResources(server, now);

@@ -17,7 +17,9 @@ describe("MCP server", () => {
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([
       "calculate_israeli_vat",
+      "hebrew_amount_in_words",
       "hebrew_date",
+      "hebrew_number_words",
       "hebrew_numeral",
       "hebrew_text_tools",
       "israeli_business_day",
@@ -75,5 +77,22 @@ describe("MCP server", () => {
     expect(city.structuredContent).toMatchObject({ found: true, he: "חדרה" });
     const from = await client.callTool({ name: "israeli_city_from_postal", arguments: { postalCode: "3850000" } });
     expect(from.structuredContent).toMatchObject({ found: true, en: "Hadera" });
+  });
+  it("writes numbers and shekel amounts in Hebrew words end to end", async () => {
+    const client = await connect();
+    const num = await client.callTool({ name: "hebrew_number_words", arguments: { number: 1234 } });
+    expect(num.structuredContent).toMatchObject({ words: "אלף מאתיים שלושים וארבע", gender: "feminine" });
+    const masc = await client.callTool({ name: "hebrew_number_words", arguments: { number: 12, gender: "masculine" } });
+    expect(masc.structuredContent).toMatchObject({ words: "שנים עשר" });
+    const amount = await client.callTool({ name: "hebrew_amount_in_words", arguments: { amount: 1234.5, only: true } });
+    expect(amount.structuredContent).toMatchObject({
+      shekels: 1234,
+      agorot: 50,
+      currency: "ILS",
+      formatted: "1,234.50 ₪",
+      words: "אלף מאתיים שלושים וארבעה שקלים חדשים וחמישים אגורות בלבד",
+    });
+    const bad = await client.callTool({ name: "hebrew_amount_in_words", arguments: { amount: -5 } });
+    expect(bad.isError).toBe(true);
   });
 });

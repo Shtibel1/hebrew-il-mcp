@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0 — 2026-12-05
+
+- `hebrew_number_words` tool: writes integers up to 999,999,999,999 in Hebrew words with gender agreement (שלוש / שלושה, שתים עשרה / שנים עשר), the dual and construct forms (מאתיים, אלפיים, שלושת אלפים, שני מיליון) and ו on the last component only (`אלף מאתיים שלושים וארבע`, `אלף ומאתיים`).
+- `hebrew_amount_in_words` tool (סכום במילים): shekel amounts as written on cheques, invoices and contracts, rounded half-up to agorot — `שקל חדש אחד`, `שני שקלים חדשים`, `שתי אגורות`, `אלף מאתיים שלושים וארבעה שקלים חדשים וחמישים אגורות`; `style: "short"` (שקלים) and `only` (append בלבד).
+- Library exports `hebrewNumberWords()`, `shekelAmountInWords()` and `MAX_HEBREW_WORDS_NUMBER`.
+
 ## 0.7.0 — 2026-11-20
 
 - MCP resources: `hebrew-il://today`, `hebrew-il://vat-rates`, `hebrew-il://banks`, `hebrew-il://localities` and the `hebrew-il://holidays/{year}` template (this year and next listed, `year` completion, validated 1900–2100).

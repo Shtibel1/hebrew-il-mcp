@@ -8,7 +8,7 @@
 ![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
 [![MCP](https://img.shields.io/badge/Model_Context_Protocol-server-8b5cf6)](https://modelcontextprotocol.io)
 
-**Deterministic Israeli & Hebrew tools for AI agents — ת״ז, IBAN, מע״מ, מיקוד, bank days, Hebrew dates, gematria.**
+**Deterministic Israeli & Hebrew tools for AI agents — ת״ז, IBAN, מע״מ, מיקוד, bank days, Hebrew dates, סכום במילים, gematria.**
 
 </div>
 
@@ -35,6 +35,8 @@ A [Model Context Protocol](https://modelcontextprotocol.io) server that gives AI
 | `israeli_vat_rate` | Returns the standard VAT rate for a given date. |
 | `hebrew_date` | Converts a Gregorian date to the Hebrew calendar, including the traditional form (`כ״א בחשוון תשפ״ז`). |
 | `hebrew_numeral` | Writes numbers as Hebrew numerals with correct ט״ו / ט״ז handling and gershayim. |
+| `hebrew_number_words` | Writes an integer (up to 999,999,999,999) in Hebrew words with correct gender agreement, dual/construct forms (מאתיים, אלפיים, שלושת אלפים, שני מיליון) and ו only before the last component — `1234` → `אלף מאתיים שלושים וארבע`. |
+| `hebrew_amount_in_words` | Writes a shekel amount the way it must appear on a cheque, invoice or contract (סכום במילים), rounded to agorot — `1234.5` → `אלף מאתיים שלושים וארבעה שקלים חדשים וחמישים אגורות`. Gets `שקל חדש אחד` / `שני שקלים` / `שתי אגורות` right; optional `בלבד` and short `שקלים` style. |
 | `hebrew_text_tools` | Strips niqqud and cantillation marks and computes standard gematria. |
 
 Every tool returns both human-readable text and `structuredContent`, and invalid input produces an MCP `isError` result instead of crashing the session.
@@ -55,7 +57,7 @@ Read-only reference tables an agent can load into context once instead of callin
 
 ## Why
 
-Agents that handle Israeli invoices, CRM leads or bookkeeping keep tripping over the same things: an ID number that "looks fine" but fails the checksum, phone numbers stored in five formats, VAT computed at last year's rate, Hebrew dates hallucinated. These are pure, well-defined functions — so they belong in a tool, not in a prompt.
+Agents that handle Israeli invoices, CRM leads or bookkeeping keep tripping over the same things: an ID number that "looks fine" but fails the checksum, phone numbers stored in five formats, VAT computed at last year's rate, Hebrew dates hallucinated, the amount in words on an invoice written with the wrong gender (שלוש שקלים). These are pure, well-defined functions — so they belong in a tool, not in a prompt.
 
 ## Quick start
 
@@ -93,7 +95,7 @@ node dist/cli.js --http --host 0.0.0.0 --allowed-origin https://app.example
 ### As a library
 
 ```ts
-import { validateIsraeliId, calculateVat, toHebrewDate, buildIsraeliIban, israeliBusinessDay, normalizeIsraeliPostalCode, lookupIsraeliCity } from "hebrew-il-mcp";
+import { validateIsraeliId, calculateVat, toHebrewDate, buildIsraeliIban, israeliBusinessDay, normalizeIsraeliPostalCode, lookupIsraeliCity, shekelAmountInWords } from "hebrew-il-mcp";
 
 validateIsraeliId("515555555", "corporate"); // { valid, normalized, kind: "company", ... }
 calculateVat(1180, true, "2026-03-01");      // { rate: 0.18, net: 1000, vat: 180, gross: 1180 }
@@ -102,6 +104,7 @@ buildIsraeliIban(10, 800, 99999999);         // "IL620108000000099999999"
 israeliBusinessDay("2026-04-22").businessDay; // false — Independence Day
 normalizeIsraeliPostalCode("12-345-67");     // { valid: true, formatted: "12-345-67", ... }
 lookupIsraeliCity("Hadera");                 // { found: true, he: "חדרה", ... }
+shekelAmountInWords(1234.5).words;           // "אלף מאתיים שלושים וארבעה שקלים חדשים וחמישים אגורות"
 ```
 
 ## Architecture
@@ -116,7 +119,7 @@ flowchart LR
   S --> L
   RS --> L
   subgraph L["src/lib — pure domain core"]
-    ID[id] --- PH[phone] --- VAT[vat] --- IB[iban] --- PL[plate] --- PO[postal] --- HE[hebrew] --- HO[holidays]
+    ID[id] --- PH[phone] --- VAT[vat] --- IB[iban] --- PL[plate] --- PO[postal] --- HE[hebrew] --- HO[holidays] --- W[words]
   end
   APP["Your TS app"] -- import --> L
 ```
@@ -125,7 +128,7 @@ flowchart LR
 
 ```
 src/
-  lib/        pure, dependency-free domain functions (id, phone, vat, iban, plate, postal, hebrew, holidays, time)
+  lib/        pure, dependency-free domain functions (id, phone, vat, iban, plate, postal, hebrew, holidays, words, time)
   server.ts   MCP wiring: zod input schemas + uniform JSON / isError results
   resources.ts read-only MCP resources (today, VAT history, banks, localities, holidays/{year})
   version.ts  single source of the version (handshake + /healthz)
@@ -158,6 +161,7 @@ npm run build
 - [x] Postal code and city-name normalization
 - [x] Hosted (Streamable HTTP) transport option
 - [x] MCP resources (today in Israel, VAT history, banks, localities, holidays per year)
+- [x] Numbers and shekel amounts in Hebrew words (סכום במילים)
 
 ## Contributing
 
