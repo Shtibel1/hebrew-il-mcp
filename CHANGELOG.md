@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.9.0 — 2026-12-16
+
+- `fix_keyboard_layout` tool (ג'יבריש): re-types text typed with the wrong layout on the standard Israeli Hebrew keyboard (SI-1452) — `akuo' nv eurv?` → `שלום, מה קורה?`, `יקךךם` → `hello`. Exact key-for-key mapping including final letters; the keys that are punctuation on one layout and letters on the other (`,` → ת, `.` → ץ, `;` → ף) are converted only inside a word, so stand-alone punctuation, digits and whitespace survive. `auto` picks the majority script; caps-locked input is handled.
+- Library export `fixKeyboardLayout()`.
+
 ## 0.8.0 — 2026-12-05
 
 - `hebrew_number_words` tool: writes integers up to 999,999,999,999 in Hebrew words with gender agreement (שלוש / שלושה, שתים עשרה / שנים עשר), the dual and construct forms (מאתיים, אלפיים, שלושת אלפים, שני מיליון) and ו on the last component only (`אלף מאתיים שלושים וארבע`, `אלף ומאתיים`).

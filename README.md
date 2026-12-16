@@ -37,6 +37,7 @@ A [Model Context Protocol](https://modelcontextprotocol.io) server that gives AI
 | `hebrew_numeral` | Writes numbers as Hebrew numerals with correct ט״ו / ט״ז handling and gershayim. |
 | `hebrew_number_words` | Writes an integer (up to 999,999,999,999) in Hebrew words with correct gender agreement, dual/construct forms (מאתיים, אלפיים, שלושת אלפים, שני מיליון) and ו only before the last component — `1234` → `אלף מאתיים שלושים וארבע`. |
 | `hebrew_amount_in_words` | Writes a shekel amount the way it must appear on a cheque, invoice or contract (סכום במילים), rounded to agorot — `1234.5` → `אלף מאתיים שלושים וארבעה שקלים חדשים וחמישים אגורות`. Gets `שקל חדש אחד` / `שני שקלים` / `שתי אגורות` right; optional `בלבד` and short `שקלים` style. |
+| `fix_keyboard_layout` | Fixes text typed with the wrong keyboard layout (ג'יבריש) on the standard Israeli keyboard — `akuo' nv eurv?` → `שלום, מה קורה?`, `יקךךם` → `hello` — with an exact key map that knows `,` is ת and `.` is ץ inside a word. Handy for search boxes, support tickets and chat input. |
 | `hebrew_text_tools` | Strips niqqud and cantillation marks and computes standard gematria. |
 
 Every tool returns both human-readable text and `structuredContent`, and invalid input produces an MCP `isError` result instead of crashing the session.
@@ -95,7 +96,7 @@ node dist/cli.js --http --host 0.0.0.0 --allowed-origin https://app.example
 ### As a library
 
 ```ts
-import { validateIsraeliId, calculateVat, toHebrewDate, buildIsraeliIban, israeliBusinessDay, normalizeIsraeliPostalCode, lookupIsraeliCity, shekelAmountInWords } from "hebrew-il-mcp";
+import { validateIsraeliId, calculateVat, toHebrewDate, buildIsraeliIban, israeliBusinessDay, normalizeIsraeliPostalCode, lookupIsraeliCity, shekelAmountInWords, fixKeyboardLayout } from "hebrew-il-mcp";
 
 validateIsraeliId("515555555", "corporate"); // { valid, normalized, kind: "company", ... }
 calculateVat(1180, true, "2026-03-01");      // { rate: 0.18, net: 1000, vat: 180, gross: 1180 }
@@ -105,6 +106,7 @@ israeliBusinessDay("2026-04-22").businessDay; // false — Independence Day
 normalizeIsraeliPostalCode("12-345-67");     // { valid: true, formatted: "12-345-67", ... }
 lookupIsraeliCity("Hadera");                 // { found: true, he: "חדרה", ... }
 shekelAmountInWords(1234.5).words;           // "אלף מאתיים שלושים וארבעה שקלים חדשים וחמישים אגורות"
+fixKeyboardLayout("akuo' nv eurv?").output; // "שלום, מה קורה?"
 ```
 
 ## Architecture
@@ -119,7 +121,7 @@ flowchart LR
   S --> L
   RS --> L
   subgraph L["src/lib — pure domain core"]
-    ID[id] --- PH[phone] --- VAT[vat] --- IB[iban] --- PL[plate] --- PO[postal] --- HE[hebrew] --- HO[holidays] --- W[words]
+    ID[id] --- PH[phone] --- VAT[vat] --- IB[iban] --- PL[plate] --- PO[postal] --- HE[hebrew] --- HO[holidays] --- W[words] --- KB[keyboard]
   end
   APP["Your TS app"] -- import --> L
 ```
@@ -128,7 +130,7 @@ flowchart LR
 
 ```
 src/
-  lib/        pure, dependency-free domain functions (id, phone, vat, iban, plate, postal, hebrew, holidays, words, time)
+  lib/        pure, dependency-free domain functions (id, phone, vat, iban, plate, postal, hebrew, holidays, words, keyboard, time)
   server.ts   MCP wiring: zod input schemas + uniform JSON / isError results
   resources.ts read-only MCP resources (today, VAT history, banks, localities, holidays/{year})
   version.ts  single source of the version (handshake + /healthz)
@@ -162,6 +164,7 @@ npm run build
 - [x] Hosted (Streamable HTTP) transport option
 - [x] MCP resources (today in Israel, VAT history, banks, localities, holidays per year)
 - [x] Numbers and shekel amounts in Hebrew words (סכום במילים)
+- [x] Wrong-keyboard-layout fixer (ג'יבריש → עברית)
 
 ## Contributing
 

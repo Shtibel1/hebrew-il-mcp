@@ -9,6 +9,7 @@ import { gematria, stripNiqqud, toHebrewDate, toHebrewNumeral } from "./lib/hebr
 import { israeliBusinessDay, israeliHolidaysInYear, nextIsraeliBusinessDay } from "./lib/holidays.js";
 import { cityFromIsraeliPostalCode, lookupIsraeliCity, normalizeIsraeliPostalCode } from "./lib/postal.js";
 import { israelDate } from "./lib/time.js";
+import { fixKeyboardLayout } from "./lib/keyboard.js";
 import { hebrewNumberWords, MAX_HEBREW_WORDS_NUMBER, shekelAmountInWords } from "./lib/words.js";
 import { registerResources } from "./resources.js";
 import { VERSION } from "./version.js";
@@ -268,6 +269,25 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
       ...shekelAmountInWords(amount, { style, only }),
       currency: "ILS",
     })),
+  );
+
+  server.registerTool(
+    "fix_keyboard_layout",
+    {
+      title: "Fix wrong keyboard layout (ג'יבריש)",
+      description:
+        "Re-type text that was typed with the wrong keyboard layout on the standard Israeli Hebrew keyboard: 'akuo' → 'שלום', 'יקךךם' → 'hello'. Exact key-for-key mapping, including final letters and the keys that are punctuation on one layout and letters on the other (, → ת, . → ץ, ; → ף). 'auto' converts from the script with more letters; it cannot tell real English from garbled Hebrew, so call it only on text that looks garbled.",
+      inputSchema: {
+        text: z.string().max(10000).describe("The garbled text, e.g. 'akuo' nv eurv?'"),
+        direction: z
+          .enum(["auto", "en-to-he", "he-to-en"])
+          .default("auto")
+          .describe("'en-to-he' = typed Hebrew while on English, 'he-to-en' = typed English while on Hebrew"),
+      },
+    },
+    safe(({ text, direction }: { text: string; direction: "auto" | "en-to-he" | "he-to-en" }) =>
+      fixKeyboardLayout(text, direction),
+    ),
   );
 
   registerResources(server, now);

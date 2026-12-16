@@ -17,6 +17,7 @@ describe("MCP server", () => {
     const { tools } = await client.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([
       "calculate_israeli_vat",
+      "fix_keyboard_layout",
       "hebrew_amount_in_words",
       "hebrew_date",
       "hebrew_number_words",
@@ -34,6 +35,12 @@ describe("MCP server", () => {
       "normalize_israeli_postal_code",
       "validate_israeli_id",
     ]);
+  });
+
+  it("fixes a wrong keyboard layout end to end", async () => {
+    const client = await connect();
+    const res = await client.callTool({ name: "fix_keyboard_layout", arguments: { text: "akuo' nv eurv?" } });
+    expect(res.structuredContent).toMatchObject({ output: "שלום, מה קורה?", direction: "en-to-he", detected: true });
   });
 
   it("calls a tool end to end", async () => {
