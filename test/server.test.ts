@@ -33,6 +33,7 @@ describe("MCP server", () => {
       "normalize_israeli_phone",
       "normalize_israeli_plate",
       "normalize_israeli_postal_code",
+      "validate_israeli_bank_account",
       "validate_israeli_id",
     ]);
   });
@@ -101,5 +102,25 @@ describe("MCP server", () => {
     });
     const bad = await client.callTool({ name: "hebrew_amount_in_words", arguments: { amount: -5 } });
     expect(bad.isError).toBe(true);
+  });
+
+  it("validates Israeli domestic bank accounts end to end", async () => {
+    const client = await connect();
+    const ok = await client.callTool({
+      name: "validate_israeli_bank_account",
+      arguments: { bankCode: "12", branch: "571", account: "04111-6" },
+    });
+    expect(ok.structuredContent).toMatchObject({
+      valid: true,
+      checksumVerified: true,
+      bankCode: "12",
+      bankName: "Bank Hapoalim",
+      branch: "571",
+    });
+    const bad = await client.callTool({
+      name: "validate_israeli_bank_account",
+      arguments: { bankCode: "12", branch: "571", account: "041115" },
+    });
+    expect(bad.structuredContent).toMatchObject({ valid: false });
   });
 });

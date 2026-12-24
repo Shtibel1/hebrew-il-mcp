@@ -4,6 +4,7 @@ import { validateIsraeliId } from "./lib/id.js";
 import { normalizeIsraeliPhone } from "./lib/phone.js";
 import { calculateVat, vatRateOn } from "./lib/vat.js";
 import { buildIsraeliIban, validateIsraeliIban } from "./lib/iban.js";
+import { validateIsraeliBankAccount } from "./lib/bank-account.js";
 import { normalizeIsraeliPlate } from "./lib/plate.js";
 import { gematria, stripNiqqud, toHebrewDate, toHebrewNumeral } from "./lib/hebrew.js";
 import { israeliBusinessDay, israeliHolidaysInYear, nextIsraeliBusinessDay } from "./lib/holidays.js";
@@ -287,6 +288,23 @@ export function createServer(options: CreateServerOptions = {}): McpServer {
     },
     safe(({ text, direction }: { text: string; direction: "auto" | "en-to-he" | "he-to-en" }) =>
       fixKeyboardLayout(text, direction),
+    ),
+  );
+
+  server.registerTool(
+    "validate_israeli_bank_account",
+    {
+      title: "Validate Israeli bank account (MASAV check digit)",
+      description:
+        "Validate an Israeli domestic bank account (bank code, branch, account number) using the official MASAV (May 2025) per-bank check-digit algorithms. Covers all 24 MASAV participants: Leumi (10/34), Hapoalim (12), Discount (11/17), Mizrahi Tefahot (20, with 401–799 vs 800–999 branch rule), FIBI (31/52), Otsar Ha-Hayal (14), Massad (46), Yahav (04), Postal Bank (09), One Zero (18), Bank Esh (03), Citibank (22), HSBC (23), Bank of Jerusalem (54), SBI (39), Igud (13), and PSPs (Isracard 01, Ofek 15, Neema 21, Grow 35, Global Remit 47, Rewire 58, GMT 69, 019 79). Returns the computed Israeli IBAN when valid.",
+      inputSchema: {
+        bankCode: z.string().describe("2-digit Bank of Israel / MASAV participant code, e.g. '12' (Hapoalim), '10' (Leumi), '18' (One Zero)"),
+        branch: z.string().describe("1–3 digit branch number, e.g. '571'"),
+        account: z.string().describe("Domestic account number (separators stripped), e.g. '04111-6' or '041116'"),
+      },
+    },
+    safe(({ bankCode, branch, account }: { bankCode: string; branch: string; account: string }) =>
+      validateIsraeliBankAccount(bankCode, branch, account),
     ),
   );
 

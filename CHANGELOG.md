@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0 — 2026-12-24
+
+- `validate_israeli_bank_account` tool: validates Israeli domestic bank accounts (bank code, branch, account number) against the official MASAV (מס"ב, May 2025) check-digit specification for all 24 participants — Leumi (10/34, including the updated account-type & conditional 110 rule), Hapoalim (12), Discount (11/17), Mizrahi Tefahot (20, with the 401–799 vs 800–999 branch rule), FIBI (31/52, with Otsar Ha-Hayal fallback on 31), Otsar Ha-Hayal (14), Massad (46), Yahav (04), Postal Bank (09), One Zero (18), Bank Esh (03), Citibank (22), HSBC (23), Bank of Jerusalem (54), SBI (39), Igud (13), and PSPs (Isracard 01, Ofek 15, Neema 21, Grow 35, Global Remit 47, Rewire 58, GMT 69, 019 79). Returns the computed Israeli IBAN when valid.
+- Expanded `ISRAELI_BANKS` (and `hebrew-il://banks`) with newer Bank of Israel licensed banks (Bank Esh 03, One Zero 18, Citibank 22, HSBC 23, SBI 39, Union Bank 13, Arab Israel 34).
+- Library exports `validateIsraeliBankAccount()` and `MASAV_PARTICIPANTS`.
+
 ## 0.9.0 — 2026-12-16
 
 - `fix_keyboard_layout` tool (ג'יבריש): re-types text typed with the wrong layout on the standard Israeli Hebrew keyboard (SI-1452) — `akuo' nv eurv?` → `שלום, מה קורה?`, `יקךךם` → `hello`. Exact key-for-key mapping including final letters; the keys that are punctuation on one layout and letters on the other (`,` → ת, `.` → ץ, `;` → ף) are converted only inside a word, so stand-alone punctuation, digits and whitespace survive. `auto` picks the majority script; caps-locked input is handled.

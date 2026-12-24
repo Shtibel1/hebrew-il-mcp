@@ -18,16 +18,23 @@ export interface IbanValidation {
 
 /** Bank of Israel bank codes for the main retail banks. Unlisted codes still validate. */
 export const ISRAELI_BANKS: Readonly<Record<string, string>> = {
+  "03": "Bank Esh Israel",
   "04": "Bank Yahav",
   "09": "Bank Hadoar (Postal Bank)",
   "10": "Bank Leumi",
   "11": "Israel Discount Bank",
   "12": "Bank Hapoalim",
+  "13": "Union Bank of Israel",
   "14": "Bank Otsar Ha-Hayal",
   "17": "Mercantile Discount Bank",
+  "18": "One Zero Digital Bank",
   "20": "Mizrahi Tefahot Bank",
+  "22": "Citibank",
+  "23": "HSBC",
   "26": "UBank",
   "31": "First International Bank of Israel",
+  "34": "Arab Israel Bank",
+  "39": "State Bank of India",
   "46": "Bank Massad",
   "52": "Bank Poalei Agudat Israel",
   "54": "Bank of Jerusalem",
